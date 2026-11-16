@@ -44,7 +44,8 @@ func main() {
 	in := bufio.NewScanner(os.Stdin)
 	in.Buffer(make([]byte, 0, 64*1024), 8<<20)
 	for in.Scan() {
-		line := in.Bytes()
+		// Copy scanner bytes: host replies use json.RawMessage that must outlive the next Scan.
+		line := append([]byte(nil), in.Bytes()...)
 		if len(line) == 0 {
 			continue
 		}
@@ -86,51 +87,56 @@ func main() {
 		if err := json.Unmarshal(line, &req); err != nil {
 			continue
 		}
-		switch req.Method {
-		case "fleet.handshake", "fleet.ping", "ext.activate", "ext.deactivate", "ext.health", "ext.upgrade":
-			reply(req.ID, map[string]any{"ok": true})
-		case "fleet.shutdown":
-			reply(req.ID, map[string]any{"ok": true})
+		// Handle off the read loop so hostCall replies can be scanned.
+		go handleRequest(req)
+	}
+}
+
+func handleRequest(req request) {
+	switch req.Method {
+	case "fleet.handshake", "fleet.ping", "ext.activate", "ext.deactivate", "ext.health", "ext.upgrade":
+		reply(req.ID, map[string]any{"ok": true})
+	case "fleet.shutdown":
+		reply(req.ID, map[string]any{"ok": true})
+		os.Exit(0)
+	case "ext.automove.list":
+		st, err := loadRules()
+		if err != nil {
+			replyErr(req.ID, err.Error())
 			return
-		case "ext.automove.list":
-			st, err := loadRules()
-			if err != nil {
-				replyErr(req.ID, err.Error())
-				continue
-			}
-			reply(req.ID, st)
-		case "ext.automove.save":
-			var st ruleStore
-			if err := json.Unmarshal(req.Params, &st); err != nil {
-				replyErr(req.ID, "invalid rules payload")
-				continue
-			}
-			if err := saveRules(&st); err != nil {
-				replyErr(req.ID, err.Error())
-				continue
-			}
-			reply(req.ID, st)
-		case "ext.automove.add":
-			var p rule
-			if err := json.Unmarshal(req.Params, &p); err != nil || strings.TrimSpace(p.Pattern) == "" {
-				replyErr(req.ID, "pattern required")
-				continue
-			}
-			p.Enabled = true
-			st, err := loadRules()
-			if err != nil {
-				replyErr(req.ID, err.Error())
-				continue
-			}
-			st.Rules = append(st.Rules, p)
-			if err := saveRules(st); err != nil {
-				replyErr(req.ID, err.Error())
-				continue
-			}
-			reply(req.ID, st)
-		default:
-			replyErr(req.ID, fmt.Sprintf("method not found: %s", req.Method))
 		}
+		reply(req.ID, st)
+	case "ext.automove.save":
+		var st ruleStore
+		if err := json.Unmarshal(req.Params, &st); err != nil {
+			replyErr(req.ID, "invalid rules payload")
+			return
+		}
+		if err := saveRules(&st); err != nil {
+			replyErr(req.ID, err.Error())
+			return
+		}
+		reply(req.ID, st)
+	case "ext.automove.add":
+		var p rule
+		if err := json.Unmarshal(req.Params, &p); err != nil || strings.TrimSpace(p.Pattern) == "" {
+			replyErr(req.ID, "pattern required")
+			return
+		}
+		p.Enabled = true
+		st, err := loadRules()
+		if err != nil {
+			replyErr(req.ID, err.Error())
+			return
+		}
+		st.Rules = append(st.Rules, p)
+		if err := saveRules(st); err != nil {
+			replyErr(req.ID, err.Error())
+			return
+		}
+		reply(req.ID, st)
+	default:
+		replyErr(req.ID, fmt.Sprintf("method not found: %s", req.Method))
 	}
 }
 
