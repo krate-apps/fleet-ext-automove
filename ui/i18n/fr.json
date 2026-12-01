@@ -1,0 +1,10 @@
+{
+  "forms.rule-editor.description": "Adjust Rule — essentials first, extras under Plus d’options.",
+  "forms.rule-editor.fields.enabled.help": "Interrupteur principal de ce worker.",
+  "forms.rule-editor.fields.enabled.label": "Activé",
+  "forms.rule-editor.fields.label.label": "Étiquette",
+  "forms.rule-editor.fields.label.placeholder": "movies",
+  "forms.rule-editor.fields.pattern.label": "Motif",
+  "forms.rule-editor.title": "Règle",
+  "pages.rules.title": "Déplacement auto Rules"
+}

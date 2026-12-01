@@ -1,39 +1,39 @@
 {
-  "schema": 1,
+  "schema": 2,
   "extensionId": "org.fleet.automove",
   "pages": [
     {
       "id": "rules",
-      "title": "Auto Move Rules",
+      "title": "pages.rules.title",
       "route": "/ext/org.fleet.automove/rules"
     }
   ],
   "forms": [
     {
       "id": "rule-editor",
-      "title": "Rule",
+      "title": "forms.rule-editor.title",
       "fields": [
         {
           "name": "label",
-          "label": "Label",
+          "label": "forms.rule-editor.fields.label.label",
           "kind": "text",
           "required": true,
-          "placeholder": "movies"
+          "placeholder": "forms.rule-editor.fields.label.placeholder"
         },
         {
           "name": "pattern",
-          "label": "Pattern",
+          "label": "forms.rule-editor.fields.pattern.label",
           "kind": "text",
           "required": true
         },
         {
           "name": "enabled",
-          "label": "Enabled",
+          "label": "forms.rule-editor.fields.enabled.label",
           "kind": "boolean",
-          "help": "Master switch for this worker."
+          "help": "forms.rule-editor.fields.enabled.help"
         }
       ],
-      "description": "Adjust Rule — essentials first, extras under More options."
+      "description": "forms.rule-editor.description"
     }
   ]
 }

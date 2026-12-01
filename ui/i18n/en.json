@@ -1,0 +1,10 @@
+{
+  "forms.rule-editor.description": "Adjust Rule — essentials first, extras under More options.",
+  "forms.rule-editor.fields.enabled.help": "Master switch for this worker.",
+  "forms.rule-editor.fields.enabled.label": "Enabled",
+  "forms.rule-editor.fields.label.label": "Label",
+  "forms.rule-editor.fields.label.placeholder": "movies",
+  "forms.rule-editor.fields.pattern.label": "Pattern",
+  "forms.rule-editor.title": "Rule",
+  "pages.rules.title": "Auto Move Rules"
+}
